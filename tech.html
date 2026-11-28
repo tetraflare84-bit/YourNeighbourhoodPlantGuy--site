@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Neighbourhood Tech Support | Local Engineering & Guidance</title>
+  <meta name="description" content="Accessible, beginner-friendly web design, app development, computer repair, and local tech coaching. Call or text 905-252-3569." />
+
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-surface: rgba(15, 23, 42, 0.68);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-glow: rgba(56, 189, 248, 0.48);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #10b981;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+    }
+
+    body {
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.09), transparent 40%),
+        radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.07), transparent 40%),
+        linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-emerald));
+      z-index: 1000;
+      box-shadow: 0 0 12px var(--accent-cyan);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(7, 11, 20, 0.82);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 10px var(--accent-emerald);
+      animation: pulse 2.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.6; }
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--accent-cyan); }
+
+    .btn-call {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #070b14 !important;
+      background: linear-gradient(135deg, var(--accent-cyan), #7dd3fc);
+      padding: 0.55rem 1.1rem;
+      border-radius: 8px;
+      text-decoration: none;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-call:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.55);
+    }
+
+    .hero {
+      position: relative;
+      min-height: 86vh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-subtle);
+      max-width: 100%;
+      padding: 0;
+    }
+
+    #network-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 2;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 4.5rem 1.5rem;
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 3.5rem;
+      align-items: center;
+    }
+
+    .badge-mono {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 1.25rem;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 4.8vw, 3.85rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.25rem;
+    }
+
+    .gradient-text {
+      background: linear-gradient(120deg, #f8fafc 15%, var(--accent-cyan) 55%, var(--accent-emerald) 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 1.125rem;
+      color: var(--text-secondary);
+      max-width: 58ch;
+      margin-bottom: 2rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--text-primary);
+      color: var(--bg-base);
+      font-weight: 600;
+      padding: 0.85rem 1.5rem;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(248, 250, 252, 0.18);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      padding: 0.85rem 1.4rem;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .avatar-stage {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .avatar-ring {
+      position: relative;
+      width: 310px;
+      height: 310px;
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.25), rgba(16, 185, 129, 0.15));
+      padding: 2px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(56, 189, 248, 0.15);
+    }
+
+    .avatar-card {
+      width: 100%;
+      height: 100%;
+      border-radius: 26px;
+      background: #0b1120;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .avatar-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-hud {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      background: rgba(7, 11, 20, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.6rem 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    .circuit-divider {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      opacity: 0.75;
+    }
+
+    .circuit-line {
+      stroke-dasharray: 1200;
+      stroke-dashoffset: 1200;
+      animation: drawLine 3.5s ease-out forwards;
+    }
+
+    @keyframes drawLine { to { stroke-dashoffset: 0; } }
+
+    section {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 5rem 1.5rem;
+    }
+
+    .section-header { margin-bottom: 3rem; }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--accent-emerald);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.5rem;
+    }
+
+    h2 {
+      font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+      letter-spacing: -0.02em;
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .service-card {
+      position: relative;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 1.85rem;
+      overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+      transform-style: preserve-3d;
+    }
+
+    .service-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        450px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(56, 189, 248, 0.14),
+        transparent 45%
+      );
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+
+    .service-card:hover::before { opacity: 1; }
+    .service-card:hover { border-color: var(--border-glow); }
+
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      display: grid;
+      place-items: center;
+      color: var(--accent-cyan);
+      margin-bottom: 1.25rem;
+    }
+
+    .service-card h3 { font-size: 1.22rem; margin-bottom: 0.6rem; }
+    .service-card p { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1.25rem; }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+
+    .tech-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-subtle);
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
+    }
+
+    .case-study {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.08), rgba(15, 23, 42, 0.85));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 20px;
+      padding: 2.5rem;
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .case-stat {
+      background: rgba(7, 11, 20, 0.75);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .case-stat .big-num {
+      font-family: var(--font-mono);
+      font-size: 2.75rem;
+      font-weight: 700;
+      color: var(--accent-emerald);
+      line-height: 1.1;
+    }
+
+    .terminal-window {
+      background: #060911;
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .terminal-bar {
+      background: #0f172a;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .window-dots { display: flex; gap: 0.45rem; }
+    .window-dots span { width: 11px; height: 11px; border-radius: 50%; }
+
+    .terminal-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 1rem 1.25rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.4);
+    }
+
+    .tab-btn {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 0.6rem 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active, .tab-btn:hover {
+      color: var(--accent-cyan);
+      border-bottom-color: var(--accent-cyan);
+    }
+
+    .terminal-body {
+      padding: 1.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      min-height: 210px;
+    }
+
+    .prompt-line { color: var(--accent-emerald); margin-bottom: 0.75rem; }
+    .terminal-output { color: #e2e8f0; line-height: 1.7; }
+
+    .cursor-blink {
+      display: inline-block;
+      width: 8px;
+      height: 1.1em;
+      background: var(--accent-cyan);
+      vertical-align: middle;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .cta-box {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(7, 11, 20, 0.95));
+      border: 1px solid var(--border-glow);
+      border-radius: 22px;
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+
+    .phone-display {
+      font-family: var(--font-mono);
+      font-size: clamp(1.65rem, 3.5vw, 2.4rem);
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin: 1rem 0;
+      display: inline-block;
+      text-decoration: none;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+    }
+
+    footer a { color: var(--accent-cyan); text-decoration: none; }
+
+    @media (max-width: 860px) {
+      .hero-grid, .case-study { grid-template-columns: 1fr; text-align: center; }
+      .hero-sub { margin-inline: auto; }
+      .hero-actions { justify-content: center; }
+      .nav-links a:not(.btn-call) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <header>
+    <div class="nav-inner">
+      <a href="https://www.yourneighbourhoodplantguy.com/tech.html" class="brand">
+        <span class="status-dot"></span>
+        <span>Your Neighbourhood Tech Support</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#services">Capabilities</a>
+        <a href="#proof">Proof of Work</a>
+        <a href="#approach">Workflow</a>
+        <a href="tel:9052523569" class="btn-call">905-252-3569</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <canvas id="network-canvas"></canvas>
+      <div class="hero-grid">
+        <div>
+          <div class="badge-mono">
+            <span>// LOCAL_FIRST_ENGINEERING</span>
+            <span>•</span>
+            <span>NO_JARGON</span>
+          </div>
+          <h1>High-craft tech solutions, <span class="gradient-text">built for real people.</span></h1>
+          <p class="hero-sub">
+            From custom websites and lean mobile apps to home network setups, computer repair, and patient 1-on-1 coaching. Get professional engineering without agency bloat or intimidating tech-speak.
+          </p>
+          <div class="hero-actions">
+            <a href="tel:9052523569" class="btn-primary">Call or Text: 905-252-3569</a>
+            <a href="#services" class="btn-secondary">explore_services()</a>
+          </div>
+        </div>
+
+        <div class="avatar-stage">
+          <div class="avatar-ring">
+            <div class="avatar-card">
+              <img src="avatar.png" alt="Your Neighbourhood Tech Support Bust Logo" onerror="this.style.display='none'; document.getElementById('avatar-fallback').style.display='flex';" />
+              <div id="avatar-fallback" style="display:none; flex-direction:column; align-items:center; justify-content:center; padding:1.5rem; text-align:center;">
+                <svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.5">
+                  <circle cx="12" cy="8" r="4"/>
+                  <path d="M5 20c0-3.87 3.13-7 7-7s7 3.13 7 7"/>
+                </svg>
+                <span style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.75rem;">Place <strong>avatar.png</strong> in folder</span>
+              </div>
+              <div class="avatar-hud">
+                <span style="color: var(--accent-emerald);">● NEIGHBOURHOOD_NODE</span>
+                <span style="color: var(--text-secondary);">905-252-3569</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="circuit-divider">
+      <svg viewBox="0 0 1200 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path class="circuit-line" d="M0 20 H420 L440 8 H760 L780 20 H1200" stroke="url(#grad1)" stroke-width="2"/>
+        <circle cx="440" cy="8" r="4" fill="#38bdf8"/>
+        <circle cx="760" cy="8" r="4" fill="#10b981"/>
+        <defs>
+          <linearGradient id="grad1" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#38bdf8" stop-opacity="0.1"/>
+            <stop offset="0.5" stop-color="#38bdf8"/>
+            <stop offset="1" stop-color="#10b981" stop-opacity="0.1"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+
+    <section id="services">
+      <div class="section-header">
+        <div class="section-kicker">// 01. CAPABILITIES</div>
+        <h2>Practical help across hardware, software &amp; web.</h2>
+      </div>
+
+      <div class="bento-grid">
+        <article class="service-card tilt-card">
+          <div class="card-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <h3>Web Design &amp; Lean Hosting</h3>
+          <p>Fast, custom-coded websites built to launch cleanly without bloated monthly platform fees. Full setup, domain wiring, and upkeep guidance.</p>
+          <div class="tag-row">
+            <span class="tech-tag">HTML/CSS/JS</span>
+            <span class="tech-tag">Zero-Bloat Hosting</span>
+            <span class="tech-tag">SEO Ready</span>
+          </div>
+        </article>
+
+        <article class="service-card tilt-card">
+          <div class="card-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          </div>
+          <h3>Custom App &amp; Local Prototyping</h3>
+          <p>Turn an operational headache or small-business workflow into a tailored Android, desktop, or local-first tool built around how you actually work.</p>
+          <div class="tag-row">
+            <span class="tech-tag">Android &amp; Windows</span>
+            <span class="tech-tag">Offline Sync</span>
+            <span class="tech-tag">MVP Builds</span>
+          </div>
+        </article>
+
+        <article class="service-card tilt-card">
+          <div class="card-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <h3>Computer Repair &amp; Tune-Ups</h3>
+          <p>Slow PCs, OS reinstalls, hardware upgrades, data backups, and malware cleanup—explained clearly before any work starts.</p>
+          <div class="tag-row">
+            <span class="tech-tag">Diagnostics</span>
+            <span class="tech-tag">Speed Optimization</span>
+            <span class="tech-tag">Data Safety</span>
+          </div>
+        </article>
+
+        <article class="service-card tilt-card">
+          <div class="card-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+          </div>
+          <h3>Home &amp; Small Office Networks</h3>
+          <p>Eliminate Wi-Fi dead zones, configure reliable local storage, and set up privacy-first local cameras without mandatory cloud subscriptions.</p>
+          <div class="tag-row">
+            <span class="tech-tag">Mesh Wi-Fi</span>
+            <span class="tech-tag">Local Storage</span>
+            <span class="tech-tag">No Cloud Lock-In</span>
+          </div>
+        </article>
+
+        <article class="service-card tilt-card">
+          <div class="card-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          </div>
+          <h3>Video Editing &amp; Media Polish</h3>
+          <p>Clean cuts, audio leveling, titles, and formatting for local business promos, social clips, or personal family archives.</p>
+          <div class="tag-row">
+            <span class="tech-tag">Promo Cuts</span>
+            <span class="tech-tag">Audio Cleanup</span>
+            <span class="tech-tag">Social Formats</span>
+          </div>
+        </article>
+
+        <article class="service-card tilt-card">
+          <div class="card-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <h3>1-on-1 Coaching &amp; Process Help</h3>
+          <p>Patient, judgment-free walkthroughs for beginners. Learn how to manage your own website, organize digital files, or automate repetitive tasks.</p>
+          <div class="tag-row">
+            <span class="tech-tag">Beginner Friendly</span>
+            <span class="tech-tag">Step-by-Step</span>
+            <span class="tech-tag">Workflows</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="proof">
+      <div class="case-study">
+        <div>
+          <div class="section-kicker">// LIVE_PORTFOLIO_PROOF</div>
+          <h2 style="margin-bottom: 1rem;">"It does not need to be thousands of dollars just for a rough start."</h2>
+          <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+            See <strong>Your Neighbourhood Plant Guy</strong>—a full-featured local business site complete with a custom plant compendium, brand art direction, and zero monthly agency retainers. Built using lean minimum-viable-product discipline and smart use of available tools.
+          </p>
+          <a href="https://www.yourneighbourhoodplantguy.com" target="_blank" rel="noopener" class="btn-primary">
+            Visit www.yourneighbourhoodplantguy.com ↗
+          </a>
+        </div>
+        <div class="case-stat">
+          <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.4rem;">TOTAL FIRST-YEAR INFRASTRUCTURE</div>
+          <div class="big-num">$50<span style="font-size:1.1rem; color:var(--text-secondary);">/yr</span></div>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.6rem;">
+            Covers domain registration, hosting, and core development tools—proving what smart engineering achieves on a real-world budget.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="approach">
+      <div class="section-header">
+        <div class="section-kicker">// 02. INTERACTIVE_WORKFLOW</div>
+        <h2>See how a project moves from idea to done.</h2>
+      </div>
+
+      <div class="terminal-window">
+        <div class="terminal-bar">
+          <div class="window-dots">
+            <span style="background:#ef4444;"></span>
+            <span style="background:#f59e0b;"></span>
+            <span style="background:#10b981;"></span>
+          </div>
+          <span style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-secondary);">neighbourhood-tech — bash</span>
+          <span style="width:36px;"></span>
+        </div>
+
+        <div class="terminal-tabs">
+          <button class="tab-btn active" data-tab="web">01_launch_website.sh</button>
+          <button class="tab-btn" data-tab="repair">02_fix_slow_pc.sh</button>
+          <button class="tab-btn" data-tab="app">03_build_custom_tool.sh</button>
+          <button class="tab-btn" data-tab="coach">04_beginner_coaching.sh</button>
+        </div>
+
+        <div class="terminal-body">
+          <div class="prompt-line" id="term-cmd">$ ./01_launch_website.sh --budget=lean</div>
+          <div class="terminal-output" id="term-out"></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="cta-box">
+        <div class="section-kicker">// 03. DIRECT_LINE</div>
+        <h2>Have a tech question or project in mind?</h2>
+        <p style="color: var(--text-secondary); max-width: 52ch; margin: 0.75rem auto 0;">
+          No ticket queues, bots, or pushy sales pitches. Reach out directly by phone or text and let’s figure out the simplest, most affordable fix.
+        </p>
+        <a href="tel:9052523569" class="phone-display">905-252-3569</a>
+        <div>
+          <a href="sms:9052523569" class="btn-secondary">Send a Quick Text</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© <span id="year"></span> Your Neighbourhood Tech Support • <a href="https://www.yourneighbourhoodplantguy.com/tech.html">www.yourneighbourhoodplantguy.com/tech.html</a> • 905-252-3569</p>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    window.addEventListener('scroll', () => {
+      const scrolled = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+      document.getElementById('scrollProgress').style.width = scrolled + '%';
+    });
+
+    document.querySelectorAll('.tilt-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--mouse-x', `${x}px`);
+        card.style.setProperty('--mouse-y', `${y}px`);
+        const rotateX = ((y / rect.height) - 0.5) * -7;
+        const rotateY = ((x / rect.width) - 0.5) * 7;
+        card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-3px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+      });
+    });
+
+    const tabData = {
+      web: {
+        cmd: '$ ./01_launch_website.sh --budget=lean',
+        lines: [
+          '[1/3] Map out your core pages, photos, and contact flow in plain English.',
+          '[2/3] Hand-code a fast, mobile-first site hosted for ~$50/yr total overhead.',
+          '[3/3] Walk you through updating it yourself so you never feel locked out. ✔'
+        ]
+      },
+      repair: {
+        cmd: '$ ./02_fix_slow_pc.sh --preserve-data',
+        lines: [
+          '[1/3] Run full hardware & storage health diagnostics before touching a thing.',
+          '[2/3] Back up your photos/documents, strip bloatware, and tune startup speed.',
+          '[3/3] Return a snappy, reliable machine with clear tips to keep it fast. ✔'
+        ]
+      },
+      app: {
+        cmd: '$ ./03_build_custom_tool.sh --local-first',
+        lines: [
+          '[1/3] Identify the repetitive paperwork or spreadsheet slowing your day down.',
+          '[2/3] Prototype a lightweight Android or Windows tool tailored to your workflow.',
+          '[3/3] Sync cleanly on your own hardware without bloated monthly SaaS fees. ✔'
+        ]
+      },
+      coach: {
+        cmd: '$ ./04_beginner_coaching.sh --pace=comfortable',
+        lines: [
+          '[1/3] Sit down (in-person or screen-share) with zero jargon or rushing.',
+          '[2/3] Practice real tasks hands-on—from organizing files to editing your site.',
+          '[3/3] Leave with simple, written step-by-step notes you can reuse anytime. ✔'
+        ]
+      }
+    };
+
+    const termCmd = document.getElementById('term-cmd');
+    const termOut = document.getElementById('term-out');
+    let typeTimer;
+
+    function renderTerminal(key) {
+      clearTimeout(typeTimer);
+      const data = tabData[key];
+      termCmd.textContent = data.cmd;
+      const fullText = data.lines.join('\n');
+      let i = 0;
+      termOut.innerHTML = '';
+      function typeStep() {
+        if (i <= fullText.length) {
+          const escaped = fullText.slice(0, i).replace(/\n/g, '<br>');
+          termOut.innerHTML = escaped + '<span class="cursor-blink"></span>';
+          i += 2;
+          typeTimer = setTimeout(typeStep, 12);
+        }
+      }
+      typeStep();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderTerminal(btn.dataset.tab);
+      });
+    });
+
+    renderTerminal('web');
+
+    const canvas = document.getElementById('network-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    const mouse = { x: null, y: null, radius: 140 };
+
+    function resizeCanvas() {
+      canvas.width = canvas.parentElement.offsetWidth;
+      canvas.height = canvas.parentElement.offsetHeight;
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('mousemove', e => {
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+    });
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.vx = (Math.random() - 0.5) * 0.55;
+        this.vy = (Math.random() - 0.5) * 0.55;
+        this.size = Math.random() * 2 + 1;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+      }
+      draw() {
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function initParticles() {
+      resizeCanvas();
+      particles = [];
+      const count = Math.min(75, Math.floor((canvas.width * canvas.height) / 14000));
+      for (let i = 0; i < count; i++) particles.push(new Particle());
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].update();
+        particles[i].draw();
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 130) {
+            ctx.strokeStyle = `rgba(56, 189, 248, ${0.16 * (1 - dist / 130)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+          }
+        }
+        if (mouse.x !== null) {
+          const mdx = particles[i].x - mouse.x;
+          const mdy = particles[i].y - mouse.y;
+          const mdist = Math.hypot(mdx, mdy);
+          if (mdist < mouse.radius) {
+            ctx.strokeStyle = `rgba(16, 185, 129, ${0.35 * (1 - mdist / mouse.radius)})`;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animateParticles);
+    }
+
+    initParticles();
+    animateParticles();
+  </script>
+</body>
+</html>
